@@ -38,7 +38,7 @@ let counters = [
 const createFiltersOnTableCells = () => {
   $("tr").each(function () {
     function parseCurrency(value) {
-      return parseFloat(value.replace(/\./g, "").replace(",", "."));
+      return parseFloat(value.replace(/^\s*R\$\s*/i, "").replace(/\./g, "").replace(",", "."));
     }
     var cellValueForCredit = parseCurrency($(this).find("td:eq(3)").text());
     var cellValueForEntry = parseCurrency($(this).find("td:eq(4)").text());

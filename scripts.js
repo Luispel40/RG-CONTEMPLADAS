@@ -1,3 +1,56 @@
+// No CSV do Google, valores com vírgulas ou quebras de linha vêm entre aspas.
+function lerLinhasCSV(csv) {
+  const linhas = [];
+  let linha = [];
+  let campo = "";
+  let entreAspas = false;
+
+  for (let i = 0; i < csv.length; i++) {
+    const caractere = csv[i];
+    if (caractere === '"') {
+      if (entreAspas && csv[i + 1] === '"') {
+        campo += '"';
+        i++;
+      } else {
+        entreAspas = !entreAspas;
+      }
+    } else if (!entreAspas && caractere === ",") {
+      linha.push(campo);
+      campo = "";
+    } else if (!entreAspas && (caractere === "\n" || caractere === "\r")) {
+      linha.push(campo);
+      linhas.push(linha);
+      linha = [];
+      campo = "";
+      if (caractere === "\r" && csv[i + 1] === "\n") i++;
+    } else {
+      campo += caractere;
+    }
+  }
+  linha.push(campo);
+  linhas.push(linha);
+  return linhas;
+}
+
+function chaveTabela(texto) {
+  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+const nomesDeFornecedor = new Map([
+  ["embracon", "CNP EMBRACON"], ["cnpembracon", "CNP EMBRACON"],
+  ["bcobrasil", "BANCO DO BRASIL"], ["bcodobrasil", "BANCO DO BRASIL"],
+  ["bancobrasil", "BANCO DO BRASIL"], ["bancodobrasil", "BANCO DO BRASIL"],
+  ["hs", "HS"], ["itau", "ITAÚ"],
+  ["volks", "VOLKSWAGEN"], ["volkswagen", "VOLKSWAGEN"],
+]);
+
+function padronizarFornecedor(nome) {
+  const chave = chaveTabela(nome);
+  if (/^porto(?:seguro)?(?:vp\d*)?$/.test(chave)) return "PORTO";
+  return nomesDeFornecedor.get(chave) ?? nome.trim().replace(/\s+/g, " ").toUpperCase();
+}
+
 // Aguarda o carregamento completo do DOM
 document.addEventListener("DOMContentLoaded", async function () {
 
@@ -33,12 +86,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     } else {
     }
 
-    // processamento normal
-    const linhas = csvText.trim().split("\n");
-
-    const tabelaDados = linhas.map((line) =>
-      line.split(",").map((cell) => cell.replace(/"/g, "")),
-    );
+    const tabelaDados = lerLinhasCSV(csvText.trim());
 
     // Criar a div .ritz e tabela .waffle
     const divRitz = document.createElement("div");
@@ -102,105 +150,23 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
     });
 
-    //Previne se acaso tiver algun span dentro das celulas de qualisquer coluna.
-    var myCells = document.querySelectorAll(".waffle td");
-    myCells.forEach(function (myCell) {
-      // Seleciona todos os spans dentro da célula
-      var spans = myCell.querySelectorAll("span");
-      if (spans.length > 0) {
-        var combinedText = "";
-
-        // Itera sobre todos os spans e combina o conteúdo de cada um
-        spans.forEach(function (span) {
-          combinedText += span.innerHTML;
-        });
-
-        myCell.innerHTML = combinedText
-          .replace(/r\$|R\$/g, "")
-          .replace(/junção/, "");
-      }
-    });
-
-    // Formatação de valores
-    $("td:not(:nth-child(4))")
-      .filter(function () {
-        return $(this).text().toLowerCase().includes("x");
-      })
-      .each(function () {
-        var parcelaTexto = $(this).text().toLocaleLowerCase();
-
-        // Encontra a posição do primeiro "x"
-        var posicaoDoX = parcelaTexto.toLocaleLowerCase().indexOf("x");
-
-        if (posicaoDoX !== -1) {
-          var valorAntesDoX = parcelaTexto.substring(0, posicaoDoX).trim(); // Valor antes do primeiro "x"
-          var valorDepoisDoX = parcelaTexto.substring(posicaoDoX + 1).trim(); // Valor depois do primeiro "x"
-
-          var numerosAntesDoX = valorAntesDoX.match(/\d+/g);
-          if (numerosAntesDoX) {
-            numerosAntesDoX = numerosAntesDoX.join("");
-          } else {
-            numerosAntesDoX = "";
-          }
-
-          // Copia o valor antigo das células "Prazo" e "Parcelas"
-          var oldParcelas = $(this)
-            .closest("tr")
-            .find("td:eq(6)")
-            .text()
-            .replace("junção", "")
-            .replace("R$", "")
-            .replace("sendo", "");
-
-          // Adiciona "+" depois dos dois números após uma vírgula, se necessário
-          var decimalpadron = /(\d{1},\d{2})(?![\d,]*\+)/g;
-          oldParcelas = oldParcelas.replace(decimalpadron, function (match) {
-            var index = oldParcelas.indexOf(match) + match.length;
-            if (
-              index < oldParcelas.length &&
-              !oldParcelas.includes("+", index)
-            ) {
-              return match + "+";
-            }
-            return match;
-          });
-
-          // Atualize as células da coluna "Prazo" e "Parcelas" com os números extraídos
-          $(this).closest("tr").find("td:eq(5)").text(numerosAntesDoX);
-          $(this).closest("tr").find("td:eq(6)").text(valorDepoisDoX);
-        }
-
-        var cellText = $(this).text();
-        var newText = cellText.replace(/r\$|R\$/g, "").replace(/junção/, ""); // Remove "R$" ou "r$" e junção.
-        $(this).text(newText);
-      });
-
     // Função para adicionar classes às linhas da tabela e definir o atributo "data-value"
     function adicionarClassesTabela() {
-      // Função para remover acentuação e converter para letras minúsculas
-      function normalizeText(text) {
-        return text
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase();
-      }
-
-      $("tr").each(function () {
-        var segundaCelula = $(this).find("td:eq(2)");
-        var primeiraCelula = $(this).find("td:eq(1)");
-        var textoInterno = segundaCelula.text().trim();
-        var textoInterno2 = primeiraCelula.text().trim();
-
-        // Remove espaços em branco, acentuação e converte para letras minúsculas
-        var classeSegundaCelula = normalizeText(
-          textoInterno.replace(/\s+/g, ""),
-        );
-        var classePrimeiraCelula = normalizeText(
-          textoInterno2.replace(/\s+/g, ""),
-        );
-
-        $(this).addClass(classeSegundaCelula);
-        $(this).addClass(classePrimeiraCelula);
+      $(".waffle tbody tr").each(function (indice) {
+        const celulaFornecedor = $(this).find("td:eq(2)");
+        const primeiraCelula = $(this).find("td:eq(1)");
+        if (indice === 0) {
+          primeiraCelula.text("Seguimento");
+        } else if (!this.classList.contains("demarcation")) {
+          const original = celulaFornecedor.text();
+          const fornecedor = padronizarFornecedor(original);
+          celulaFornecedor.text(fornecedor);
+          this.dataset.fornecedorOriginal = chaveTabela(original);
+          this.dataset.fornecedor = chaveTabela(fornecedor);
+          this.dataset.segmento = chaveTabela(primeiraCelula.text());
+        }
+        $(this).addClass(chaveTabela(celulaFornecedor.text()));
+        $(this).addClass(chaveTabela(primeiraCelula.text()));
 
         if (primeiraCelula.text().replace(/\s+/g, "") == "Imovel") {
           primeiraCelula.html(`<i class="fa-solid fa-house"></i>`);
@@ -210,8 +176,20 @@ document.addEventListener("DOMContentLoaded", async function () {
           primeiraCelula.html(`<i class="fa-solid fa-gears"></i>`);
         }
 
+        // Somente Prazo e Parcela podem fornecer o cronograma da carta.
+        const celulaPrazo = $(this).find("td:eq(5)");
         var sextaCelula = $(this).find("td:eq(6)");
-        var textoSextaCelula = sextaCelula.text().trim();
+        const limparParcela = texto => texto.replace(/r\$|junção|sendo/gi, "").replace(/[X×]/g, "x").trim();
+        const prazo = limparParcela(celulaPrazo.text());
+        var textoSextaCelula = limparParcela(sextaCelula.text());
+        const prazoComValor = /^(\d+)\s*x\s*(\d[\s\S]*)$/;
+        const faixa = prazo.match(prazoComValor) || textoSextaCelula.match(prazoComValor);
+        if (faixa) {
+          celulaPrazo.text(faixa[1]);
+          textoSextaCelula = faixa[2];
+        } else if (/^\d+\s*x$/.test(prazo)) {
+          celulaPrazo.text(parseInt(prazo, 10));
+        }
 
         var decimalPattern = /(\d{1},\d{2})(?![\d,]*\+)/g;
         textoSextaCelula = textoSextaCelula.replace(
@@ -237,9 +215,6 @@ document.addEventListener("DOMContentLoaded", async function () {
           textoSextaCelula.toLocaleLowerCase().includes("x")
         ) {
           $(this).attr("data-value", "11");
-        }
-
-        $('.waffle tr[data-value="11"]').each(function () {
           var $row = $(this);
           var value5 = $row.find("td:eq(5)").text().trim();
           var value6 = $row.find("td:eq(6)").text().trim();
@@ -264,7 +239,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
           }
           $row.find("td:eq(5)").attr("realValue", sum);
-        });
+        }
       });
     }
 
@@ -284,67 +259,52 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
     };
 
-    $(document).ready(function () {
-      adicionarClassesTabela();
-      isAvaliableYesOrNot();
-      tableClassifications();
-    });
+    adicionarClassesTabela();
+    isAvaliableYesOrNot();
+    tableClassifications();
   } catch (error) {
     console.error("Erro ao obter o HTML:", error);
   }
 
-  const coluna3 = document.querySelectorAll("td:nth-child(2)");
-  const coluna4 = document.querySelectorAll("td:nth-child(3)");
-
-  if (coluna4.length > 1) {
-    coluna4[0].innerHTML = "Seguimento";
-  }
-
-  // Filtra os elementos, excluindo o segundo filho
-  const elementosFiltrados = Array.from(coluna3).filter(
-    (celula, index) => index !== 1,
-  );
-
-  elementosFiltrados.forEach((celula) => {
+  document.querySelectorAll(".waffle tr[data-fornecedor]").forEach((linha) => {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.className = "chk checkbox";
-    if (celula.parentElement.childElementCount > 3) {
-      celula.appendChild(checkbox);
-    }
+    linha.querySelector("td").appendChild(checkbox);
   });
 
-  disableClick = () => {
-    $("input[type=checkbox]").on("change", function () {
-      var estaLinha = $(this);
-
-      const specialActionButtons = document.querySelector(
-        ".action-special-buttons",
-      );
-      if (this.checked >= 1) {
-        specialActionButtons.style.display = "flex";
-        setTimeout(function () {
-          specialActionButtons.style.bottom = "0px";
-        });
-      }
-
-      $("tr").each(function () {
-        if ($(this).attr("class") !== estaLinha.closest("tr").attr("class")) {
-          $(this).addClass("disableClick");
-        }
-      });
-
-      if ($("input[type=checkbox]:checked").length === 0) {
-        $("tr").removeClass("disableClick");
-        specialActionButtons.style.bottom = "-150px";
-        setTimeout(function () {
-          specialActionButtons.style.display = "none";
-        }, 1000);
-      }
+  const containerTabela = document.querySelector(".tabela");
+  const acoes = document.querySelector(".action-special-buttons");
+  let timerAcoes;
+  function atualizarSelecao() {
+    const selecionada = containerTabela.querySelector(".checkbox:checked")?.closest("tr");
+    containerTabela.querySelectorAll("tr[data-fornecedor]").forEach(linha => {
+      const incompativel = Boolean(selecionada && linha !== selecionada && (
+        !selecionada.dataset.fornecedor || linha.dataset.fornecedor !== selecionada.dataset.fornecedor ||
+        linha.dataset.segmento !== selecionada.dataset.segmento
+      ));
+      linha.classList.toggle("disableClick", incompativel);
+      linha.querySelector(".checkbox").disabled = incompativel;
     });
-  };
 
-  disableClick();
+    clearTimeout(timerAcoes);
+    if (selecionada) {
+      acoes.style.display = "flex";
+      timerAcoes = setTimeout(() => { acoes.style.bottom = "0px"; }, 0);
+    } else {
+      acoes.style.bottom = "-150px";
+      timerAcoes = setTimeout(() => { acoes.style.display = "none"; }, 1000);
+    }
+  }
+
+  containerTabela.addEventListener("change", atualizarSelecao);
+  document.querySelectorAll(".last-added-button").forEach(botao => botao.addEventListener("click", atualizarSelecao));
+  document.getElementById("deselectAll").addEventListener("click", () => {
+    containerTabela.querySelectorAll(".checkbox:checked").forEach(checkbox => { checkbox.checked = false; });
+    atualizarSelecao();
+  });
+
+  const chaveCacheTabela = "localTableHTML-fornecedores-v1";
   function saveLocalTable() {
     const tabela = document.querySelector(".ritz table.waffle");
     if (!tabela) {
@@ -355,7 +315,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const tabelaHTML = tabela.outerHTML;
 
     // Salva no sessionStorage
-    sessionStorage.setItem("localTableHTML", tabelaHTML);
+    sessionStorage.setItem(chaveCacheTabela, tabelaHTML);
 
     console.log("Tabela salva no sessionStorage com sucesso.");
   }
@@ -404,17 +364,19 @@ document.addEventListener("DOMContentLoaded", async function () {
   imoveisFilterButton.addEventListener("click", function () {
     saveLocalTable();
     filterOnlyCars();
+    atualizarSelecao();
     introductionAnimation.classList.add("inactive");
   });
 
   autoFilterButton.addEventListener("click", function () {
     saveLocalTable();
     filterOnlyHouses();
+    atualizarSelecao();
     introductionAnimation.classList.add("inactive");
   });
 
   function restoreLocalTable() {
-    const tabelaSalva = sessionStorage.getItem("localTableHTML");
+    const tabelaSalva = sessionStorage.getItem(chaveCacheTabela);
     if (!tabelaSalva) return;
 
     const container = document.querySelector(".ritz");
@@ -427,8 +389,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     onlyCarsButton.style.display = "none";
     onlyHousesButton.style.display = "block";
     restoreLocalTable();
-    disableClick();
     filterOnlyHouses();
+    atualizarSelecao();
     introductionAnimation.classList.add("inactive");
   });
 
@@ -436,8 +398,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     onlyHousesButton.style.display = "none";
     onlyCarsButton.style.display = "block";
     restoreLocalTable();
-    disableClick();
     filterOnlyCars();
+    atualizarSelecao();
     introductionAnimation.classList.add("inactive");
   });
 });
