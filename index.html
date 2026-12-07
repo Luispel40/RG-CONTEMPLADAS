@@ -1,917 +1,108 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link icon="icon" type="image/png"
-            href="/img/logo.webp">
-        <script
-            src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-        <script
-            src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.3.1/jspdf.umd.min.js"></script>
-        <script
-            src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js"
-            integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/"
-            crossorigin="anonymous"></script>
-        <script
-            src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.13/jspdf.plugin.autotable.min.js"></script>
-
-        <script
-            src="https://cdnjs.cloudflare.com/ajax/libs/izitoast/1.4.0/js/iziToast.min.js"
-            integrity="sha512-Zq9o+E00xhhR/7vJ49mxFNJ0KQw1E1TMWkPTxrWcnpfEFDEXgUiwJHIKit93EW/XxE31HSI5GEOW06G6BF1AtA=="
-            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-        <link rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/izitoast/1.4.0/css/iziToast.css"
-            integrity="sha512-DIW4FkYTOxjCqRt7oS9BFO+nVOwDL4bzukDyDtMO7crjUZhwpyrWBFroq+IqRe6VnJkTpRAS6nhDvf0w+wHmxg=="
-            crossorigin="anonymous" referrerpolicy="no-referrer" />
-
-        <script
-            src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
-        <script
-            src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
-        <script
-            src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-        <link rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-            integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
-            crossorigin="anonymous" referrerpolicy="no-referrer" />
-        <title>RG CARTAS CONTEMPLADAS</title>
-        <link rel="stylesheet" href="style.css?v=3.2">
-
-        <script src="scripts.js?v=3.4"></script>
-
-        <body>
-
-            <div class="introduction-animation">
-                <img src="img/logo.webp" alt>
-                <div class="container">
-                    <p>O que você precisa?</p>
-                    <div class="selects">
-                        <h3 class="tipeOfProperty">Selecione o
-                            tipo:</h3>
-                        <div class="houseOrCar">
-                            <button class="imoveisFilterButton">
-                                <i
-                                    class="fa-solid fa-house"></i>
-                            </button>
-                            <button class="autoFilterButton">
-                                <i class="fa-solid fa-car"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <button class="last-added-button"
-                        onclick="document.querySelector(
-    '.introduction-animation',
-  ).classList.add('inactive')">últimas adicionadas</button>
-
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#104a6c">
+    <link rel="icon" type="image/webp" href="img/logo.webp">
+    <title>Estoque de cartas | RG Cartas Contempladas</title>
+    <link rel="stylesheet" href="style.css?v=4.1">
+    <script src="lastAddedTableFunctions.js?v=4" defer></script>
+    <script src="filters.js?v=4" defer></script>
+    <script src="soma.js?v=4" defer></script>
+    <script src="scripts.js?v=4" defer></script>
+    <script src="exportar.js?v=4" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true"><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5m-18 5 9 5 9-5"/></symbol>
+<symbol id="i-house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="m4 10 2-6h12l2 6M3 11l2-2h14l2 2v7H3v-7Zm2 7v2m14-2v2M6 13h2m8 0h2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h10m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4H4v12h4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.3-4.5A9 9 0 1 1 21 11.5Z"/><path d="M8 8c0 4 4 8 8 8l1-2-3-1-1 1-3-3 1-1-1-3z"/></symbol>
+<symbol id="i-sum" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8m-8 5h1m5 0h1m-7 5h1m5 0h1"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-18 5h18M9 9v11"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="m3 3 8 .2L21 13l-8 8-10-10z"/><circle cx="7.5" cy="7.5" r="1"/></symbol></svg>
+<a class="skip" href="#estoque">Ir para o estoque</a>
+<header class="masthead">
+    <div class="wrap header-inner">
+        <a href="./" class="brand" aria-label="RG Cartas Contempladas, início"><img src="img/logo.webp" alt="RG Cartas Contempladas" width="256" height="53"></a>
+        <nav class="views" aria-label="Visualização do estoque">
+            <button type="button" id="viewAll" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg> Estoque</button>
+            <button type="button" id="viewRecent" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Recentes</button>
+        </nav>
+        <div class="header-actions">
+            <a class="btn back-site" href="https://www.rgcartascontempladas.com.br/" aria-label="Voltar ao site da RG Cartas Contempladas" title="Voltar ao site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg><span>Voltar ao site</span></a>
+            <button class="icon-button" id="reload" aria-label="Atualizar estoque" title="Atualizar estoque"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></button>
+            <details class="export" id="exportMenu">
+                <summary class="btn"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Exportar <svg class="icon" aria-hidden="true"><use href="#i-down"></use></svg></summary>
+                <div class="export-options"><strong>Exportar tabela completa</strong>
+                    <button data-export="pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg> Documento PDF</button>
+                    <button data-export="xlsx"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Planilha Excel</button>
+                    <button data-export="csv"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Arquivo CSV</button>
                 </div>
+            </details>
+        </div>
+    </div>
+</header>
+<main class="wrap">
+    <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+            <span class="hero-date" id="heroDate" hidden></span>
+            <h1 id="pageTitle">Estoque de cartas</h1>
+            <p>Consulte as cartas contempladas e selecione cotas da mesma administradora e segmento para somar.</p>
+        </div>
+    </section>
+    <div class="segments" role="group" aria-label="Filtrar por segmento">
+        <button class="segment segment-0" data-segment="" aria-pressed="true"><span class="segment-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span><span class="segment-info"><span>Todas as cartas</span><strong class="counter">—</strong></span><span class="selected-mark"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span></button>
+        <button class="segment segment-1" data-segment="imovel" aria-pressed="false"><span class="segment-icon"><svg class="icon" aria-hidden="true"><use href="#i-house"></use></svg></span><span class="segment-info"><span>Imóveis</span><strong class="counter">—</strong></span><span class="selected-mark"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span></button>
+        <button class="segment segment-2" data-segment="auto" aria-pressed="false"><span class="segment-icon"><svg class="icon" aria-hidden="true"><use href="#i-car"></use></svg></span><span class="segment-info"><span>Veículos</span><strong class="counter">—</strong></span><span class="selected-mark"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span></button>
+    </div>
+    <section class="stock-panel" id="estoque" aria-labelledby="stockTitle">
+        <div class="panel-head">
+            <div class="stock-title"><span class="title-rule"></span><h2 id="stockTitle">Consulta de cotas</h2></div>
+            <div class="search-controls">
+                <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="searchInput" aria-label="Buscar administradora" placeholder="Buscar administradora"></label>
+                <button class="btn" id="toggleFilters" aria-expanded="false" aria-controls="filtros"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg> Filtros<span id="filterCount" hidden></span></button>
             </div>
-            <div class="isLoading">
-                <p>Aplicando filtros</p>
-                <i class="fa-solid fa-spinner"></i>
-            </div>
-
-            <header>
-                <section class="head">
-                    <div class="container">
-                        <img
-                            src="/img/logo.webp"
-                            alt>
-
-                    </section>
-                </header>
-                <button class="hamburger" id="hamburgerBtn">
-                    ☰
-                </button>
-
-                <nav class="menu" id="menuNav">
-                    <div class="menu-back">
-                        <button id="closeMenu"><i
-                                class="fa-solid fa-chevron-left"></i></button>
-                    </div>
-                    <div class="menu-items">
-                        <a onclick="location.reload()"><i class="fa-solid fa-arrow-rotate-right"></i></a>
-                        <a class="last-added-button" id="lastAddedButton" href="#">últimas adicionadas</a>
-                        <a href="#" id="hideMenuButton">Ocultar <i class="fa-solid fa-chevron-right"></i></a>
-                    </div>
-                </nav>
-
-                <section class="controles">
-                    <div class="container apresent">
-                        <p>ESTOQUE CONSÓRCIOS RG CONTEMPLADAS</p>
-                       
-                        <div class="cont" id="controles">
-
-                            <div class="caixa-toggle" id="filter-credit">
-                                <div>
-                                    <label for="minValue-credit">Valor
-                                        Mínimo:</label>
-                                    <input type="number" id="minValue-credit"
-                                        min="0" max="10000000" step="100" />
-                                    <div id="minValueDisplay-credit"
-                                        class="value-display">0,00</div>
-                                </div>
-
-                                <div>
-                                    <label for="maxValue-credit">Valor
-                                        Máximo:</label>
-                                    <input type="number" id="maxValue-credit"
-                                        min="0" max="10000000" step="100" />
-                                    <div id="maxValueDisplay-credit"
-                                        class="value-display">10.000.000,00</div>
-                                </div>
-
-                                <button id="filterBtn-credit" disabled>Filtrar
-                                    Credito</button>
-                            </div>
-
-                            <div class="caixa-toggle" id="filter-entry">
-
-                                <div>
-                                    <label for="minValue-entry">Valor
-                                        Mínimo:</label>
-                                    <input type="number" id="minValue-entry"
-                                        min="0" max="5000000" step="100" />
-                                    <div id="minValueDisplay-entry"
-                                        class="value-display">0,00</div>
-                                </div>
-
-                                <div>
-                                    <label for="maxValue-entry">Valor
-                                        Máximo:</label>
-                                    <input type="number" id="maxValue-entry"
-                                        min="0" max="5000000" step="100" />
-                                    <div id="maxValueDisplay-entry"
-                                        class="value-display">5.000.000,00</div>
-                                </div>
-
-                                <button id="filterBtn-entry" disabled>Filtrar
-                                    Entrada</button>
-                            </div>
-
-                            <div class="caixa-toggle" id="filter-parts">
-
-                                <div>
-                                    <label for="minValue-parts">Valor
-                                        Mínimo:</label>
-                                    <input type="number" id="minValue-parts"
-                                        min="0" max="300000" step="10" />
-                                    <div id="minValueDisplay-parts"
-                                        class="value-display">0,00</div>
-                                </div>
-
-                                <div>
-                                    <label for="maxValue">Valor Máximo:</label>
-                                    <input type="number" id="maxValue-parts"
-                                        min="0" max="300000" step="10" />
-                                    <div id="maxValueDisplay-parts"
-                                        class="value-display">300.000,00</div>
-                                </div>
-
-                                <button id="filterBtn-parts" disabled>Filtrar
-                                    Parcelas</button>
-                            </div>
-                            <div class="container valorEntrada">
-                                <div class="pesquisa">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <input id="searchInput" type="text"
-                                        placeholder="Pesquisar Administradora...">
-                                </div>
-
-                                <br>
-
-                            </div>
-                            </div class="container">
-
-                        </div>
-                    </div>
-
-                </section>
-
-                <div class="displayFilters">
-                    <button id="eraseAllFilters">Limpar Filtros</button>
-                </div>
-
-                <div class="action-special-buttons">
-                    <button id="deselectAll">Desmarcar Todos</button>
-                    <button class="action" id="acrion">Calcular Tabelas</button>
-                </div>
-
-                <div class="top-table-buttons">
-                    <button class="last-added-button">últimas adicionadas</button>
-                    <section id="botoes_download">
-
-                    <button id="toggleExportButtons">Baixar tabela
-                        completa.</button>
-
-                    <div id="exportButtonsFora">
-                        <div id="exportButtons">
-                            <button
-                                onclick="exportTableToPDF('rgcontemp.pdf')"><i class="fa-solid fa-file-pdf"></i></button>
-                            <button id="exportButton"><i class="fa-solid fa-file-excel"></i></button>
-                            <button id="download-csv"><i class="fa-solid fa-file-csv"></i></button>
-                        </div>
-                    </div>
-
-                </section>
-                <div class="houseOrCarTopButtons">
-                        <button class="only-houses">
-                            <i
-                                class="fa-solid fa-house"></i>
-                        </button>
-                        <button class="only-cars">
-                            <i class="fa-solid fa-car"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <script>
-        document.getElementById('toggleExportButtons').addEventListener('click', function () {
-            var exportButtons = document.getElementById('exportButtons');
-            var buttonMostrar = document.getElementById('toggleExportButtons');
-
-            exportButtons.classList.toggle('visibleButtons');
-
-            if (exportButtons.classList.contains('visibleButtons')) {
-                buttonMostrar.textContent = 'Ocultar Botoes';
-
-                Object.assign(buttonMostrar.style, {
-                    'background-color': 'red',
-                    'color': 'white',
-                    'top': '10px'
-                })
-            } else {
-                buttonMostrar.textContent = 'Baixar Tabela Completa';
-
-                Object.assign(buttonMostrar.style, {
-                    'background-color': '',
-                    'color': '',
-                    'top': ''
-                })
-            }
-        });
-
-        // Função para buscar dados da tabela HTML com a classe .waffle
-        function fetchHTMLTableData() {
-            const rows = [];
-            const $table = $('.waffle'); // Seleciona a tabela com a classe .waffle
-
-            // Clona a tabela original para evitar modificações
-            const $tableClone = $table.clone();
-
-            // Itera sobre as linhas da tabela clonada
-            $tableClone.find('tr').each(function () {
-                const currentRow = [];
-
-                // Remove a primeira e segunda célula da linha na tabela clonada
-                $(this).find('th:eq(0), td:eq(0)').remove(); // Remove a primeira célula
-
-                const classList = $(this).attr('class') || '';
-                let rowClass = '';
-
-                if (classList.includes('imovel')) {
-                    rowClass = 'imovel';
-                } else if (classList.includes('auto')) {
-                    rowClass = 'auto';
-                } else if (classList.includes('seguimento')) {
-                    rowClass = 'seguimento';
-                }
-
-                if (rowClass) {
-                    $(this).find('th:eq(0), td:eq(0)').text(rowClass);
-                }
-
-                $(this).find('th, td').each(function () {
-                    // Verifica se a célula tem o atributo 'realValue'
-                    const realValue = $(this).attr('realValue');
-                    if (realValue !== undefined) {
-                        // Usa o valor do atributo 'realValue' se existir
-                        currentRow.push(realValue.trim());
-                    } else {
-                        // Caso contrário, usa o texto interno da célula
-                        currentRow.push($(this).text().trim());
-                    }
-                });
-
-                if (currentRow.length > 0) {
-                    rows.push(currentRow);
-                }
-            });
-
-            return rows;
-        }
-
-
-        // Exportar para PDF
-        function exportTableToPDF(filename) {
-            const rows = fetchHTMLTableData();
-
-            var { jsPDF } = window.jspdf;
-            var doc = new jsPDF('p', 'pt', 'a4');
-            doc.autoTable({
-                head: [rows[0]],
-                body: rows.slice(1),
-                styles: { halign: 'center', valign: 'middle' }
-            });
-
-            doc.save(filename);
-        }
-
-
-        //exclusivo para o csv
-        function copiarETrocarValoresNaTabela() {
-            // Clona a tabela original
-            const tabelaOriginal = document.querySelector('.waffle');
-            const tabelaClone = tabelaOriginal.cloneNode(true);
-
-            // Substitui o innerHTML nas células clonadas
-            const rows = tabelaClone.querySelectorAll('tr');
-
-            rows.forEach(row => {
-                const cells = row.querySelectorAll('td[realValue]');
-
-                cells.forEach(cell => {
-                    cell.innerHTML = cell.getAttribute('realValue');
-                });
-
-                // Aqui verificamos as classes da ROW
-                const classList = row.className || '';
-                let rowClass = '';
-
-                if (classList.includes('imovel')) {
-                    rowClass = 'imovel';
-                } else if (classList.includes('auto')) {
-                    rowClass = 'auto';
-                } else if (classList.includes('seguimento')) {
-                    rowClass = 'seguimento';
-                }
-
-                if (rowClass) {
-                    // Adiciona rowClass como texto na terceira célula (índice 2) se existir
-                    if (row.cells.length >= 3) {
-                        row.cells[2].innerText = rowClass;
-                    }
-                }
-
-                // Remove a primeira e segunda célula de cada linha
-                if (row.children.length > 1) {
-                    row.removeChild(row.children[0]); // Remove a primeira célula
-                }
-                if (row.children.length > 1) {
-                    row.removeChild(row.children[0]); // Remove a segunda célula (agora a nova primeira)
-                }
-            });
-
-            return tabelaClone;
-        }
-
-
-
-
-        //Exportar para EXCELL
-        document.getElementById('exportButton').addEventListener('click', function () {
-            // Função que carrega os dados da tabela
-            const rows = fetchHTMLTableData().map(row => {
-                return row.map(cell => {
-                    // Adiciona uma quebra de linha e um espaço antes do '+' e um espaço após
-                    return cell.replace(/\+/g, '\n +');
-                });
-            });
-
-            var wb = XLSX.utils.book_new(); // Cria um novo livro do Excel
-            var ws = XLSX.utils.aoa_to_sheet(rows); // Converte o array de arrays (rows) em uma planilha
-
-            // Função para calcular o número de quebras de linha
-            const getBreaksCount = (cell) => (cell.match(/\n/g) || []).length;
-
-            // Ajustar a altura das linhas baseado no número de quebras de linha
-            ws['!rows'] = rows.map(row => {
-                let maxBreaks = Math.max(...row.map(cell => getBreaksCount(cell))); // Conta as quebras de linha em cada célula da linha
-                return { hpt: 15 + maxBreaks * 15 }; // Altura padrão de 15pt, +15pt por cada quebra de linha
-            });
-
-            // Habilitar a quebra de linha (wrap text) nas células
-            Object.keys(ws).forEach(key => {
-                if (key[0] !== '!') {
-                    ws[key].s = { alignment: { wrapText: true } }; // Ativa wrapText
-                }
-            });
-
-            XLSX.utils.book_append_sheet(wb, ws, "Sheet JS"); // Adiciona a planilha ao livro do Excel
-            XLSX.writeFile(wb, 'rgcontemp.xlsx'); // Baixa o arquivo Excel
-        });
-
-
-
-        // Função para exportar a tabela como CSV
-        function downloadCSV() {
-            const tabelaClone = copiarETrocarValoresNaTabela(); // Usa a cópia da tabela
-
-            let csvContent = "";
-            const rows = tabelaClone.querySelectorAll('tr');
-
-            rows.forEach((row, rowIndex) => {
-                const cols = row.querySelectorAll('td, th');
-                const rowContent = [];
-
-                cols.forEach((col) => {
-                    let cellText = col.innerText;
-
-                    // Envolver o texto da célula com aspas duplas se contiver quebra de linha ou vírgula
-                    if (cellText.includes(',') || cellText.includes('\n')) {
-                        cellText = `"${cellText.replace(/"/g, '""')}"`;
-                    }
-
-                    rowContent.push(cellText);
-                });
-
-                csvContent += rowContent.join(",") + "\n";
-            });
-
-            // Criar um blob e fazer o download do arquivo CSV
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-
-            const url = URL.createObjectURL(blob);
-            link.setAttribute("href", url);
-            link.setAttribute("download", "tabela.csv");
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-
-
-        document.getElementById('download-csv').addEventListener('click', downloadCSV);
-
-    </script>
-
-                <dialog>
-                    <div id="valorCotas">
-                        <h1>Junção de cotas</h1>
-                        <div id="res">
-                            Aqui vão ficar suas informações de cotas
-                        </div>
-
-                    </div>
-
-                    <button class="btn-close">X</button>
-                    <div class="commission-box">
-                        <p>valor da comissão:<br><span
-                                id="result">0</span></p><br>
-                        <div class="botoesComissao">
-                            <button class="percentInput" value="0">0%</button>
-                            <button class="percentInput" value="1">1%</button>
-                            <button class="percentInput" value="2">2%</button>
-                            <button class="percentInput" value="3">3%</button>
-                            <button class="percentInput" value="4">4%</button>
-                            <button class="percentInput" value="5">5%</button>
-                            <button class="percentInput" value="6">6%</button>
-                            <button class="percentInput" value="7">7%</button>
-                            <button class="percentInput" value="8">8%</button>
-                            <button class="percentInput" value="9">9%</button>
-                            <button class="percentInput" value="10">10%</button>
-                        </div>
-                    </div>
-
-                    <button type="button" class="btn btn-primary"
-                        id="copyAndShare">Compartilhar no WhatsApp</button>
-                    <div id="botoes_copia">
-                        <button id="create_pdf">Gerar PDF</button>
-                        <button id="handleCopyResClick">Copiar Texto</button>
-                    </div>
-                </dialog>
-
-                <div class="tabela"></div>
-
-                <footer><br><br>
-                    <center>
-                        <p>
-                            RG CONTEMPLADAS 2026® | TODOS OS
-                                DIREITOS RESERVADOS. <br></br>
-                            CNPJ 26.756.365/0001-34<br><br>
-
-                            desenvolvido por <a
-                                style="color: rgb(109, 109, 255);"
-                                href="https://wa.me/5519981723574"
-                                target="_blank">Adobra design ®</a></font><br>
-
-                    </p>
-                </center><br><br>
-            </footer>
-
-            <script>
-
-
-        const button = document.querySelector(".action")
-        const buttonClose = document.querySelector(".btn-close")
-        const table = document.querySelector(".waffle")
-        const res = document.querySelector('#res')
-        const modal = document.querySelector("dialog")
-        var checks = document.querySelectorAll(".checkbox")
-        var checksMark = $("input[type=checkbox]:checked")
-        const secondCells = document.querySelectorAll("td:nth-child(2)")
-        const secondCell = secondCells.innerHTML;
-
-
-        $("#searchInput").on("input", function () {
-            const termo = chaveTabela(this.value);
-            const fornecedor = chaveTabela(padronizarFornecedor(this.value));
-            $(".waffle tr[data-fornecedor]").each(function () {
-                const dados = this.dataset;
-                $(this).toggle(dados.fornecedor.includes(fornecedor) ||
-                    dados.fornecedorOriginal.includes(termo) || dados.segmento.includes(termo));
-            });
-        });
-
-        function parseCurrency(value) {
-            if (typeof value === 'string' && value.trim() !== '') {
-                return parseFloat(value.replace(/^\s*R\$\s*/i, '').replace(/\./g, '').replace(',', '.')) || 0;
-            }
-            return 0;
-        }
-
-        function formatNumber(value) {
-            return new Intl.NumberFormat('pt-BR', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }).format(value);
-        }
-
-        function lerCentavos(texto) {
-            const valor = texto.trim().replace(/^R\$\s*/i, '');
-            const partes = valor.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:[,.](\d{1,2}))?$/);
-            if (!partes) return null;
-            const reais = Number(partes[1].replace(/\./g, ''));
-            return reais * 100 + Number((partes[2] || '').padEnd(2, '0'));
-        }
-
-        function lerFaixas(termos) {
-            const faixas = [];
-            for (const termo of termos) {
-                const faixa = termo.trim().match(/^(\d+)\s*[x×]\s*(?:de\s+)?(.+)$/is);
-                if (!faixa) return null;
-                const meses = Number(faixa[1]);
-                const centavos = lerCentavos(faixa[2]);
-                if (!meses || centavos === null) return null;
-                faixas.push({ meses, centavos });
-            }
-            return faixas.length ? faixas : null;
-        }
-
-        function formatarEntrada(entradas, comissao = 0) {
-            let vista = Math.round(comissao * 100);
-            const compostas = [];
-            for (const entrada of entradas) {
-                if (!entrada) continue;
-                const termos = entrada.split('+');
-                const inicial = lerCentavos(termos[0]);
-                if (termos.length === 1 && inicial !== null) {
-                    vista += inicial;
-                } else {
-                    const faixas = lerFaixas(inicial === null ? termos : termos.slice(1));
-                    compostas.push({ texto: entrada, inicial: inicial ?? 0, faixas });
-                }
-            }
-
-            const parceladas = compostas.filter(entrada => entrada.faixas);
-            let partes;
-            if (parceladas.length >= 2) {
-                vista += parceladas.reduce((total, entrada) => total + entrada.inicial, 0);
-                const soma = somarCronogramas(parceladas.map(entrada => entrada.faixas));
-                const literais = compostas.filter(entrada => !entrada.faixas).map(entrada => entrada.texto);
-                partes = soma.parcelas.concat(literais);
-            } else {
-                partes = compostas.map(entrada => entrada.texto);
-            }
-            if (vista || !partes.length) partes.unshift(formatNumber(vista / 100));
-            return partes.join(' + ');
-        }
-
-        function somarCronogramas(cronogramas) {
-            const reducoesPorMes = new Map();
-            let mensalidade = 0;
-            let saldo = 0;
-
-            for (const faixas of cronogramas) {
-                if (!faixas) return null;
-                let mesFinal = 0;
-                let valorAnterior = 0;
-                for (const { meses, centavos } of faixas) {
-                    if (mesFinal === 0) {
-                        mensalidade += centavos;
-                    } else {
-                        reducoesPorMes.set(mesFinal, (reducoesPorMes.get(mesFinal) || 0) + valorAnterior - centavos);
-                    }
-                    saldo += meses * centavos;
-                    mesFinal += meses;
-                    valorAnterior = centavos;
-                }
-                reducoesPorMes.set(mesFinal, (reducoesPorMes.get(mesFinal) || 0) + valorAnterior);
-            }
-
-            const parcelas = [];
-            let mesAnterior = 0;
-            for (const mes of [...reducoesPorMes.keys()].sort((a, b) => a - b)) {
-                parcelas.push(`${mes - mesAnterior}x ${formatNumber(mensalidade / 100)}`);
-                mensalidade -= reducoesPorMes.get(mes);
-                mesAnterior = mes;
-            }
-            return { parcelas, saldo: saldo / 100 };
-        }
-
-        button.onclick = function () {
-            const checkedRows = Array.from(document.querySelectorAll('.waffle .checkbox:checked'), checkbox => checkbox.closest('tr'));
-            if (!checkedRows.length) return;
-            const linhas = checkedRows.map(row => row.querySelectorAll('td'));
-            const entradas = linhas.map(celulas => celulas[4]?.textContent.trim() || '');
-            const credito = linhas.reduce((total, celulas) => total + parseCurrency(celulas[3].textContent), 0);
-            const soma = somarCronogramas(linhas.map(celulas => {
-                const prazo = celulas[5]?.textContent.trim() || '';
-                const parcela = celulas[6]?.textContent.trim() || '';
-                return lerFaixas((prazo + 'x' + parcela).split('+'));
-            }));
-            const parcelas = soma ? soma.parcelas.join('<br>+') : 'Não informado';
-            const saldo = soma ? formatNumber(soma.saldo) : 'Não informado';
-            const creditosSelecionados = linhas.map(celulas => `<p><strong>Crédito: </strong> ${celulas[3].innerHTML}</p>`).join('');
-
-            res.innerHTML = `
-<p><strong>Administradora: </strong> ${linhas[0][2].innerHTML}</p>
-<p><strong>Categoria: </strong> <span class="categoria"></span></p>
-<p><strong>Crédito: </strong> ${formatNumber(credito)}</p>
-<p><strong>Entrada: </strong> <span class="entrada"></span></p>
-<p><strong>Parcelas:</strong></p>
-<p>${parcelas}</p><br>
-<p><strong>Saldo Devedor: </strong> ${saldo}</p><br><br>
-<p><strong>Você selecionou: </strong> ${checkedRows.length} carta(s).</p>
-${creditosSelecionados}`;
-
-            res.querySelector('.categoria').textContent = checkedRows[0].dataset.segmento || '';
-            const entradaExibida = res.querySelector('.entrada');
-            entradaExibida.textContent = formatarEntrada(entradas);
-            $("#result").text("selecione um valor");
-            $('.percentInput').off('click.comissao').on('click.comissao', function () {
-                const percentual = Number(this.value);
-                const comissao = credito * percentual / 100;
-                $("#result").text(`${formatNumber(comissao)} R$ → ${percentual}%`);
-                entradaExibida.textContent = formatarEntrada(entradas, comissao);
-            });
-
-            modal.showModal();
-
-
-            $("#descer").click(function () {
-                $('html, body').animate({
-                    scrollTop: $("#descerAncora").offset().top
-                }, 2000);
-            });
-
-            $("#voltar").click(function () {
-                $('html, body').animate({
-                    scrollTop: $("#voltarAncora").offset().top
-                }, 2000);
-            });
-        };
-
-        //botão para fechar a janela de soma
-        buttonClose.onclick = function () {
-            res.innerHTML = ''
-            modal.close()
-        }
-
-        $("#create_pdf").click(function () {
-
-            var pdf = new jsPDF();
-            var minhaData = new Date()
-
-            pdf.fromHTML($('dialog').get(0), 20, 20, {
-                'width': 500
-            });
-            pdf.save(`cotas_somadas_${minhaData}.pdf`);
-        });
-
-
-        $("#handleCopyResClick").click(function () {
-            iziToast.show({
-                title: 'Copiado',
-                message: 'para a área de transferencia!'
-            });
-            var copiedText = res.innerText.replace(/:\n/g, ': ').replace(/\n\n/g, "\n")
-            navigator.clipboard.writeText(copiedText)
-            alert("Copiado para área de transferencia!")
-        })
-
-        $('#copyAndShare').click(function () {
-            var htmlContent = $('#valorCotas').html();
-
-            var text = htmlContent
-                .replace(/<br\s*\/?>/gi, "\n")
-                .replace(/<\/p>/gi, "\n\n")
-                .replace(/<\/div>/gi, "\n\n")
-                .replace(/<[^>]+>/g, "")
-                .replace(/^\s+/gm, "")
-                .replace(/(\n\s+)/g, "\n")
-                .trim();
-
-            var lines = text.split("\n");
-            if (lines.length > 1) {
-                lines.splice(1, 0, "");
-            }
-
-            if (lines.length > 5) {
-                lines.splice(6, 0, "");
-            }
-            text = lines.join("\n");
-            text = text.replace(/\nSaldo/, "\n\nSaldo").replace(/\nVocê/, "\n\nVocê").replace(/Junção de cotas/, "*Junção de cotas*");
-
-            var tempTextarea = document.createElement('textarea');
-            tempTextarea.style.position = 'absolute';
-            tempTextarea.style.left = '-9999px';
-            tempTextarea.style.whiteSpace = 'pre-wrap';
-            tempTextarea.value = text;
-            document.body.appendChild(tempTextarea);
-            tempTextarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempTextarea);
-
-            var whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
-            window.open((whatsappUrl), '_blank');
-        });
-
-
-
-
-
-
-        $(document).ready(function () {
-            $(document).on('click', '.waffle tr', function (e) {
-                if ($(e.target).is('td:nth-child(2)') || $(e.target).is('input[type="checkbox"]')) {
-                    return;
-                }
-
-                const linhaClonada = $(this).clone();
-                const cabeca = $('.waffle tr:nth-child(1)').clone();
-
-                const parcelasText = linhaClonada.find('td:eq(6)').text();
-                const prazoText = linhaClonada.find('td:eq(5)').text();
-                const entradaText = linhaClonada.find('td:eq(4)').text();
-
-                const parcelasValue = parseCurrency(parcelasText);
-                const prazoValue = parseInt(prazoText);
-                const entradaValue = parseCurrency(entradaText);
-
-                const ParcelasTotal = (parcelasValue * prazoValue).toFixed(2);
-                const totalValue = ((parcelasValue * prazoValue) + entradaValue).toFixed(2);
-                const formattedTotalValue = parseFloat(totalValue).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                const formattedParcelasTotal = parseFloat(ParcelasTotal).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-                if ($(this).attr("data-value") === "11") {
-
-                    var multiplicadores = [];
-                    var valoresMultiplicados = [];
-                    var valorTotalMultiplicadores = {};
-                    var valorTotalParcelas = {};
-
-                    console.log(parcelasText);
-
-                    newCount = parcelasText.split('+').join('>');
-                    newCount2 = newCount.split('x').join('>');
-                    results = newCount2.split('>');
-
-
-
-                    console.log("Multiplicadores:", results);
-
-                    let array1 = [];
-                    let array2 = [prazoText];
-
-
-                    for (let i = 0; i < results.length; i++) {
-                        if (i % 2 === 0) {
-                            array1.push(results[i]);
-                        } else {
-                            array2.push(results[i]);
-                        }
-                    }
-
-                    console.log("Array 1:", array1);
-                    console.log("Array 2:", array2);
-
-                    function convertToNumber(str) {
-                        return parseFloat(str.replace(/\./g, '').replace(',', '.'));
-                    }
-
-                    let convertedArray1 = array1.map(convertToNumber);
-                    let convertedArray2 = array2.map(Number);
-
-                    let formattedArray1 = convertedArray1.map(formatNumber);
-
-                    let resultArray = [];
-
-                    let minLength = Math.min(convertedArray1.length, convertedArray2.length);
-
-                    for (let i = 0; i < minLength; i++) {
-                        resultArray.push(convertedArray1[i] * convertedArray2[i]);
-                    }
-
-                    console.log("Array de Resultados:", resultArray);
-
-                    let total = resultArray.reduce((accumulator, currentValue) => accumulator + currentValue, 0);
-                    let PrazoTotal = convertedArray2.reduce((accumulator, currentValue) => accumulator + currentValue, 0);
-
-                    function formatNumber(value) {
-                        return new Intl.NumberFormat('de-DE', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2
-                        }).format(value);
-                    }
-
-                    let formattedTotal = formatNumber(total);
-                    console.log("Valor Total Formatado:", formattedTotal);
-                    console.log("Total de parcelas:", PrazoTotal);
-
-
-                    cabeca.find('td:eq(7)').after('<td>Saldo Devedor</td>');
-                    linhaClonada.find('td:eq(0)').css('display', 'none');
-                    linhaClonada.find('td:eq(5)').html(PrazoTotal);
-                    linhaClonada.find('td:eq(6)').html(`${prazoText}x${parcelasText}`);
-                    cabeca.find('td:eq(0)').css('display', 'none');
-                    cabeca.find('td:eq(1)').html('Seguimento');
-
-                    linhaClonada.find('td:eq(7)').after(`<td>${formattedTotal} </td>`);
-
-
-                    const novaTabela = $('<table>').append(cabeca).append(linhaClonada);
-                    $('.modal-content').empty().append('<center><p><strong>Informações completas desta cota</strong><br>as parcelas detalhadas desta cota irão aparecer uma abaixo da outra nesta tabela detalhada.</p></center>').append('<button id="shareButton">Compartilhar</button>').append(novaTabela);
-
-                    $('.modal').show();
-
-                    $('#shareButton').on('click', function () {
-                        const modalContentHtml = $('.modal-content').html();
-                        const encodedHtml = encodeURIComponent(modalContentHtml);
-                        //const shareLink = `./share.html?content=${encodedHtml}`;
-                        const shareLink = `./share/?content=${encodedHtml}`;
-                        window.open(shareLink, '_blank');
-                    });
-                } else {
-                    linhaClonada.find('td:eq(7)').after(`<td>${formattedParcelasTotal} </td>`);
-
-                    cabeca.find('td:eq(7)').after('<td>Saldo Devedor</td>');
-                    linhaClonada.find('td:eq(0)').css('display', 'none');
-                    cabeca.find('td:eq(0)').css('display', 'none');
-                    cabeca.find('td:eq(1)').html('Seguimento');
-
-                    const novaTabela = $('<table>').append(cabeca).append(linhaClonada);
-                    $('.modal-content').empty().append('<center><p><strong>Informações completas desta cota</strong><br>as parcelas detalhadas desta cota irão aparecer uma abaixo da outra nesta tabela detalhada.</p></center>').append('<button id="shareButton">Compartilhar</button>').append(novaTabela);
-
-                    $('.modal').show();
-
-                    $('#shareButton').on('click', function () {
-                        const modalContentHtml = $('.modal-content').html();
-                        const encodedHtml = encodeURIComponent(modalContentHtml);
-                        //const shareLink = `./share.html?content=${encodedHtml}`;
-                        const shareLink = `./share?content=${encodedHtml}`;
-                        window.open(shareLink, '_blank');
-                    });
-                }
-            });
-
-            $('.modal').on('click', function (e) {
-                if (e.target === this) {
-                    $(this).hide();
-                    $('.modal-content').html('');
-                }
-            });
-
-            function parseCurrency(value) {
-                return parseFloat(value.replace(/\./g, '').replace(',', '.'));
-            }
-
-
-            function formatCurrency(value) {
-                return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-
-        });
-
-    </script>
-    
-            <script src="filters.js?v=3.3"></script>
-            <script src="lastAddedTableFunctions.js"></script>
-        </head>
-
-        <body>
-
-            <!-- Modal -->
-            <div class="modal">
-
-                <div class="modal-content">
-                    <button id="shareButton">Compartilhar</button>
-                </div>
-            </div>
-        </body>
-
-    </html>
+        </div>
+        <form id="filtros" class="filters" hidden>
+            <fieldset><legend>Crédito (R$)</legend><div class="range"><label>Mínimo<input id="minValue-credit" type="number" min="0" max="10000000" step="0.01" placeholder="0"></label><label>Máximo<input id="maxValue-credit" type="number" min="0" max="10000000" step="0.01" placeholder="Sem limite"></label></div></fieldset>
+            <fieldset><legend>Entrada (R$)</legend><div class="range"><label>Mínimo<input id="minValue-entry" type="number" min="0" max="5000000" step="0.01" placeholder="0"></label><label>Máximo<input id="maxValue-entry" type="number" min="0" max="5000000" step="0.01" placeholder="Sem limite"></label></div></fieldset>
+            <fieldset><legend>Parcela (R$)</legend><div class="range"><label>Mínimo<input id="minValue-parts" type="number" min="0" max="300000" step="0.01" placeholder="0"></label><label>Máximo<input id="maxValue-parts" type="number" min="0" max="300000" step="0.01" placeholder="Sem limite"></label></div></fieldset>
+            <div class="filter-actions"><button type="button" class="link-btn" id="eraseAllFilters">Limpar filtros</button><button class="btn primary" type="submit">Aplicar filtros</button></div>
+        </form>
+        <div class="tabela"><div class="table-state" role="status">Carregando estoque…</div></div>
+        <div class="table-state" id="emptyStock" hidden>Nenhuma carta encontrada para estes filtros.</div>
+        <div class="table-foot"><span id="resultCount" role="status">Carregando cartas…</span></div>
+    </section>
+</main>
+<a class="whatsapp-float" href="https://wa.me/554184975904" target="_blank" rel="noopener" aria-label="Falar com a RG pelo WhatsApp (abre em nova aba)" title="Falar pelo WhatsApp"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg></a>
+<div class="action-special-buttons selection" hidden>
+    <strong id="selectionCount"></strong><button id="deselectAll" class="link-btn">Desmarcar</button>
+    <button class="action btn primary"><svg class="icon" aria-hidden="true"><use href="#i-sum"></use></svg> Somar cotas</button>
+</div>
+<dialog id="sumDialog" aria-labelledby="sumTitle">
+    <div class="dialog-head"><span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span><h2 id="sumTitle">Junção de cotas</h2><button class="icon-button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div>
+    <div class="dialog-body"><div id="res"></div>
+        <section class="commission-box"><div><h3>Comissão</h3><span id="result"></span></div>
+        <div class="botoesComissao"><button class="percentInput" value="0" aria-pressed="true">0%</button><button class="percentInput" value="1" aria-pressed="false">1%</button><button class="percentInput" value="2" aria-pressed="false">2%</button><button class="percentInput" value="3" aria-pressed="false">3%</button><button class="percentInput" value="4" aria-pressed="false">4%</button><button class="percentInput" value="5" aria-pressed="false">5%</button><button class="percentInput" value="6" aria-pressed="false">6%</button><button class="percentInput" value="7" aria-pressed="false">7%</button><button class="percentInput" value="8" aria-pressed="false">8%</button><button class="percentInput" value="9" aria-pressed="false">9%</button><button class="percentInput" value="10" aria-pressed="false">10%</button></div></section>
+    </div>
+    <div class="dialog-actions"><button class="btn" id="create_pdf"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg> PDF</button><button class="btn" id="handleCopyResClick"><svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg> Copiar texto</button><button class="btn primary" id="copyAndShare"><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg> WhatsApp</button></div>
+</dialog>
+<dialog id="detailDialog" aria-labelledby="detailTitle"><div class="dialog-head"><span class="dialog-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg></span><h2 id="detailTitle">Detalhes da cota</h2><button class="icon-button" data-close aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div><div id="cotaDetalhes" class="dialog-body"></div></dialog>
+<footer class="wrap footer"><span>RG Cartas Contempladas © 2026 · CNPJ 26.756.365/0001-34</span><a href="https://wa.me/5519981723574" target="_blank" rel="noopener">Alphawebs design</a></footer>
+<output id="appNotice" class="notice" role="status"></output>
+</body>
+</html>

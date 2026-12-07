@@ -51,355 +51,187 @@ function padronizarFornecedor(nome) {
   return nomesDeFornecedor.get(chave) ?? nome.trim().replace(/\s+/g, " ").toUpperCase();
 }
 
-// Aguarda o carregamento completo do DOM
-document.addEventListener("DOMContentLoaded", async function () {
+const cartas = [];
+const cabecalhos = [];
+const el = id => document.getElementById(id);
+const icone = nome => `<svg class="icon" aria-hidden="true"><use href="#i-${nome}"></use></svg>`;
+let timerAviso;
 
-  
+function avisar(texto) {
+    const aviso = el("appNotice");
+    // Um aviso do diálogo precisa estar na mesma camada do diálogo nativo.
+    (document.querySelector("dialog[open]") || document.body).append(aviso);
+    aviso.textContent = texto;
+    clearTimeout(timerAviso);
+    timerAviso = setTimeout(() => { aviso.textContent = ""; }, 3000);
+}
 
-  const menuBtn = document.querySelector("#hamburgerBtn");
-  const menuClose = document.querySelector("#closeMenu");
-  const menu = document.getElementById("menuNav");
-
-  menuBtn.addEventListener("click", () => {
-    menu.classList.toggle("active");
-  });
-
-  menuClose.addEventListener("click", () => {
-    menu.classList.remove("active");
-  });
-  
-  const urlCSV =
-    "https://docs.google.com/spreadsheets/d/1Ux_lNvJcb-Pa5XIPIPqSYDd2py4Vn8e2MxAN5Ylfbig/export?format=csv&gid=0#gid=0";
-
- try {
-    let csvText = sessionStorage.getItem("csvText");
-
-    // Se não existir no cache → faz fetch
-    if (!csvText) {
-      console.log("Buscando CSV da internet...");
-
-      const response = await fetch(urlCSV);
-      csvText = await response.text();
-
-      // salva no sessionStorage
-      sessionStorage.setItem("csvText", csvText);
+function prepararCarta(campos) {
+    const [segmento, original = "", credito = "", entrada = "", prazo = "", parcela = "", status = ""] = campos;
+    const fornecedor = padronizarFornecedor(original);
+    const limpar = texto => texto.replace(/r\$|junção|sendo/gi, "").replace(/[X×]/g, "x").trim();
+    let meses = limpar(prazo);
+    let valor = limpar(parcela);
+    const expressao = /^(\d+)\s*x\s*(\d[\s\S]*)$/;
+    const faixa = meses.match(expressao) || valor.match(expressao);
+    if (faixa) {
+        meses = faixa[1];
+        valor = faixa[2];
     } else {
+        meses = meses.replace(/^(\d+)\s*x$/, "$1");
     }
+    valor = valor.replace(/(,\d{2})\s*(?=\d+\s*x)/g, "$1 + ").replace(/\+\s*$/, "").trim();
+    const faixas = lerFaixas((meses + "x" + valor).split("+"));
+    const escalonada = faixas && faixas.length > 1;
+    const exibidos = [...campos];
+    exibidos[1] = fornecedor;
+    exibidos[4] = escalonada ? String(faixas.reduce((s, f) => s + f.meses, 0)) : meses;
+    exibidos[5] = escalonada ? meses + "x " + valor : valor;
+    return {
+        exibidos, fornecedor, chave: chaveTabela(fornecedor), original: chaveTabela(original),
+        segmento: chaveTabela(segmento), credito, entrada, faixas, status: chaveTabela(status),
+        valorCredito: parseCurrency(credito), valorEntrada: parseCurrency(entrada),
+        valorParcela: parseCurrency(valor), data: dataDaPlanilha(campos[10])
+    };
+}
 
-    const tabelaDados = lerLinhasCSV(csvText.trim());
+function nomeDoSegmento(carta) {
+    if (carta.segmento === "imovel") return "Imóvel";
+    if (carta.segmento === "auto") return "Veículo";
+    return carta.exibidos[0] || "Não informado";
+}
 
-    // Criar a div .ritz e tabela .waffle
-    const divRitz = document.createElement("div");
-    divRitz.classList.add("ritz");
-
+function criarTabela() {
     const tabela = document.createElement("table");
-    tabela.classList.add("waffle");
-
-    // Número total de colunas do CSV
-    const numColunas = tabelaDados[0].length;
-
-    // Montar thead com células vazias (colunas + 1 por causa do th extra)
-    const thead = document.createElement("thead");
-    const trHead = document.createElement("tr");
-
-    for (let i = 0; i <= numColunas; i++) {
-      const th = document.createElement("th");
-      th.textContent = ""; // célula vazia
-      trHead.appendChild(th);
-    }
-    thead.appendChild(trHead);
-    tabela.appendChild(thead);
-
-    // Montar tbody com todos os dados, inclusive a antiga "linha cabeçalho"
-    const tbody = document.createElement("tbody");
-    for (let i = 0; i < tabelaDados.length; i++) {
-      // começa do zero, pega todas as linhas
-      const tr = document.createElement("tr");
-
-      // Criar <th> vazio no início de cada linha do tbody
-      const thLinhaVazio = document.createElement("th");
-      thLinhaVazio.textContent = "";
-      tr.appendChild(thLinhaVazio);
-
-      // Criar as células td para essa linha
-      tabelaDados[i].slice(0, 11).forEach((celula) => {
-        const td = document.createElement("td");
-        td.textContent = celula;
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    }
-    tabela.appendChild(tbody);
-
-    divRitz.appendChild(tabela);
-
-    // Inserir no container principal (limpando o que tinha antes)
-    const paiDaTabela = document.querySelector(".tabela");
-    paiDaTabela.innerHTML = "";
-    paiDaTabela.appendChild(divRitz);
-
-    // Executar seu código para manipular linhas, caso queira manter
-    const rows = paiDaTabela.querySelectorAll(".waffle tr");
-
-    rows.forEach(function (row) {
-      if (row.childElementCount > 3) {
-        var newCell = document.createElement("td");
-        row.insertBefore(newCell, row.children[1]);
-      } else {
-        row.classList.add("demarcation");
-      }
+    tabela.className = "waffle";
+    tabela.setAttribute("aria-label", "Estoque de cartas contempladas");
+    const rotulos = ["Selecionar", "Tipo", "Administradora", "Crédito", "Entrada", "Prazo", "Parcela", "Status", "Vencimento"];
+    const titulos = tabela.createTHead().insertRow();
+    rotulos.forEach((titulo, i) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = titulo;
+        if (!i) th.innerHTML = '<span class="sr-only">Selecionar</span>';
+        titulos.append(th);
     });
-
-    // Função para adicionar classes às linhas da tabela e definir o atributo "data-value"
-    function adicionarClassesTabela() {
-      $(".waffle tbody tr").each(function (indice) {
-        const celulaFornecedor = $(this).find("td:eq(2)");
-        const primeiraCelula = $(this).find("td:eq(1)");
-        if (indice === 0) {
-          primeiraCelula.text("Seguimento");
-        } else if (!this.classList.contains("demarcation")) {
-          const original = celulaFornecedor.text();
-          const fornecedor = padronizarFornecedor(original);
-          celulaFornecedor.text(fornecedor);
-          this.dataset.fornecedorOriginal = chaveTabela(original);
-          this.dataset.fornecedor = chaveTabela(fornecedor);
-          this.dataset.segmento = chaveTabela(primeiraCelula.text());
-        }
-        $(this).addClass(chaveTabela(celulaFornecedor.text()));
-        $(this).addClass(chaveTabela(primeiraCelula.text()));
-
-        if (primeiraCelula.text().replace(/\s+/g, "") == "Imovel") {
-          primeiraCelula.html(`<i class="fa-solid fa-house"></i>`);
-        } else if (primeiraCelula.text().replace(/\s+/g, "") == "Auto") {
-          primeiraCelula.html(`<i class="fa-solid fa-car"></i>`);
-        } else if (primeiraCelula.text() == "Seguimento") {
-          primeiraCelula.html(`<i class="fa-solid fa-gears"></i>`);
-        }
-
-        // Somente Prazo e Parcela podem fornecer o cronograma da carta.
-        const celulaPrazo = $(this).find("td:eq(5)");
-        var sextaCelula = $(this).find("td:eq(6)");
-        const limparParcela = texto => texto.replace(/r\$|junção|sendo/gi, "").replace(/[X×]/g, "x").trim();
-        const prazo = limparParcela(celulaPrazo.text());
-        var textoSextaCelula = limparParcela(sextaCelula.text());
-        const prazoComValor = /^(\d+)\s*x\s*(\d[\s\S]*)$/;
-        const faixa = prazo.match(prazoComValor) || textoSextaCelula.match(prazoComValor);
-        if (faixa) {
-          celulaPrazo.text(faixa[1]);
-          textoSextaCelula = faixa[2];
-        } else if (/^\d+\s*x$/.test(prazo)) {
-          celulaPrazo.text(parseInt(prazo, 10));
-        }
-
-        var decimalPattern = /(\d{1},\d{2})(?![\d,]*\+)/g;
-        textoSextaCelula = textoSextaCelula.replace(
-          decimalPattern,
-          function (match) {
-            // Verifica se há mais números após os dois números decimais e se não há um "+"
-            var index = textoSextaCelula.indexOf(match) + match.length;
-            if (
-              index < textoSextaCelula.length &&
-              !textoSextaCelula.includes("+", index)
-            ) {
-              return match + "+";
+    const body = tabela.createTBody();
+    cartas.forEach((carta, indice) => {
+        const linha = body.insertRow();
+        linha.dataset.indice = indice;
+        linha.dataset.fornecedor = carta.chave;
+        linha.dataset.segmento = carta.segmento;
+        linha.dataset.status = carta.status;
+        if (carta.chave) linha.classList.add(carta.chave);
+        if (carta.segmento) linha.classList.add(carta.segmento);
+        carta.linha = linha;
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.className = "checkbox";
+        chk.setAttribute("aria-label", `Selecionar cota ${carta.exibidos[9] || indice + 1} de ${carta.fornecedor}`);
+        linha.insertCell().append(chk);
+        carta.checkbox = chk;
+        for (let i = 0; i < 8; i++) {
+            const td = linha.insertCell();
+            td.dataset.label = rotulos[i + 1];
+            td.textContent = carta.exibidos[i] || "—";
+            if (i === 0 && ["imovel", "auto"].includes(carta.segmento)) {
+                const imovel = carta.segmento === "imovel";
+                td.innerHTML = `<span class="type-icon ${imovel ? "house" : "car"}" title="${nomeDoSegmento(carta)}">${icone(imovel ? "house" : "car")}<span class="sr-only">${nomeDoSegmento(carta)}</span></span>`;
             }
-            return match;
-          },
-        );
-
-        sextaCelula.text(textoSextaCelula);
-
-        // Verifica se o valor contém "+" ou "x"
-        if (
-          textoSextaCelula.includes("+") ||
-          textoSextaCelula.toLocaleLowerCase().includes("x")
-        ) {
-          $(this).attr("data-value", "11");
-          var $row = $(this);
-          var value5 = $row.find("td:eq(5)").text().trim();
-          var value6 = $row.find("td:eq(6)").text().trim();
-
-          // Remover o "+" no final do texto da td:eq(6) se existir
-          if (value6.endsWith("+")) {
-            value6 = value6.slice(0, -1).trim(); // Remove o último caractere "+"
-          }
-
-          // Criar a variável combinada para "realValue" da td:eq(6)
-          var newValue6 = value5 + "x" + value6;
-          $row.find("td:eq(6)").attr("realValue", newValue6);
-
-          // Criar o "realValue" da td:eq(4)
-          var modifiedValue6 = newValue6.replace(/\+/g, ">").replace(/x/g, ">");
-          var parts = modifiedValue6.split(">");
-          var sum = 0;
-          for (var i = 0; i < parts.length; i++) {
-            if (i % 2 == 0) {
-              // Posições ímpares na contagem começam em 0
-              sum += parseInt(parts[i]);
+            if (i === 1) {
+                const detalhes = document.createElement("button");
+                detalhes.className = "row-detail";
+                detalhes.textContent = carta.fornecedor || "—";
+                detalhes.setAttribute("aria-label", "Ver detalhes da cota " + (carta.exibidos[9] || indice + 1));
+                td.replaceChildren(detalhes);
             }
-          }
-          $row.find("td:eq(5)").attr("realValue", sum);
+            if (i === 6) {
+                const indicador = document.createElement("span");
+                indicador.className = "status";
+                indicador.textContent = carta.status === "disponivel" ? "Disponível" : td.textContent;
+                td.replaceChildren(indicador);
+            }
         }
-      });
-    }
+    });
+    const area = document.querySelector(".tabela");
+    area.tabIndex = 0;
+    area.setAttribute("role", "region");
+    area.setAttribute("aria-label", "Tabela de cotas");
+    area.replaceChildren(tabela);
+}
 
-    const isAvaliableYesOrNot = () => {
-      $(".waffle tr td:nth-child(9)").each(function () {
-        const disponibility = $(this).text().trim();
-        $(this).parent().attr("disponibility", disponibility);
-      });
+function cartasSelecionadas() { return cartas.filter(carta => carta.checkbox.checked); }
+
+function atualizarSelecao() {
+    const selecionadas = cartasSelecionadas();
+    const base = selecionadas[0];
+    for (const carta of cartas) {
+        const bloqueada = Boolean(base && carta !== base && (!base.chave || carta.chave !== base.chave || carta.segmento !== base.segmento));
+        carta.linha.classList.toggle("disableClick", bloqueada);
+        carta.linha.classList.toggle("marcada", carta.checkbox.checked);
+        carta.checkbox.disabled = bloqueada || carta.status === "vendida";
+        carta.linha.querySelector(".row-detail").disabled = bloqueada || carta.status === "vendida";
+    }
+    el("selectionCount").textContent = selecionadas.length === 1 ? "1 cota selecionada" : selecionadas.length + " cotas selecionadas";
+    document.querySelector(".selection").hidden = !base;
+}
+
+function carregarEventos() {
+    const area = document.querySelector(".tabela");
+    area.addEventListener("change", atualizarSelecao);
+    area.addEventListener("click", evento => {
+        const linha = evento.target.closest("tr[data-indice]");
+        if (!linha || evento.target.closest("td")?.cellIndex === 0) return;
+        const carta = cartas[linha.dataset.indice];
+        if (!carta.checkbox.disabled) abrirDetalhes(carta);
+    });
+    el("deselectAll").onclick = () => {
+        cartasSelecionadas().forEach(carta => { carta.checkbox.checked = false; });
+        atualizarSelecao();
     };
-
-    const tableClassifications = () => {
-      let rowsForGuide;
-      if ($(".waffle tr").children.length >= 5) {
-        rowsForGuide;
-      } else {
-        return;
-      }
-    };
-
-    adicionarClassesTabela();
-    isAvaliableYesOrNot();
-    tableClassifications();
-  } catch (error) {
-    console.error("Erro ao obter o HTML:", error);
-  }
-
-  document.querySelectorAll(".waffle tr[data-fornecedor]").forEach((linha) => {
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.className = "chk checkbox";
-    linha.querySelector("td").appendChild(checkbox);
-  });
-
-  const containerTabela = document.querySelector(".tabela");
-  const acoes = document.querySelector(".action-special-buttons");
-  let timerAcoes;
-  function atualizarSelecao() {
-    const selecionada = containerTabela.querySelector(".checkbox:checked")?.closest("tr");
-    containerTabela.querySelectorAll("tr[data-fornecedor]").forEach(linha => {
-      const incompativel = Boolean(selecionada && linha !== selecionada && (
-        !selecionada.dataset.fornecedor || linha.dataset.fornecedor !== selecionada.dataset.fornecedor ||
-        linha.dataset.segmento !== selecionada.dataset.segmento
-      ));
-      linha.classList.toggle("disableClick", incompativel);
-      linha.querySelector(".checkbox").disabled = incompativel;
+    document.querySelector(".action").onclick = abrirSoma;
+    document.querySelectorAll("dialog").forEach(dialogo => {
+        dialogo.querySelector("[data-close]").onclick = () => dialogo.close();
+        dialogo.addEventListener("click", e => {
+            if (e.target !== dialogo) return;
+            const b = dialogo.getBoundingClientRect();
+            if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialogo.close();
+        });
     });
+    el("reload").onclick = () => { sessionStorage.removeItem("csvText"); location.reload(); };
+    configurarFiltros();
+    configurarSoma();
+}
 
-    clearTimeout(timerAcoes);
-    if (selecionada) {
-      acoes.style.display = "flex";
-      timerAcoes = setTimeout(() => { acoes.style.bottom = "0px"; }, 0);
-    } else {
-      acoes.style.bottom = "-150px";
-      timerAcoes = setTimeout(() => { acoes.style.display = "none"; }, 1000);
+async function carregarEstoque() {
+    carregarEventos();
+    try {
+        let csv = sessionStorage.getItem("csvText");
+        if (!csv) {
+            const resposta = await fetch("https://docs.google.com/spreadsheets/d/1Ux_lNvJcb-Pa5XIPIPqSYDd2py4Vn8e2MxAN5Ylfbig/export?format=csv&gid=0");
+            if (!resposta.ok) throw Error("Planilha indisponível");
+            csv = await resposta.text();
+        }
+        const [titulos, ...linhas] = lerLinhasCSV(csv.trim());
+        if (chaveTabela(titulos[1] || "") !== "administradora") throw Error("Tabela inválida");
+        cabecalhos.push(...titulos.slice(0, 11));
+        for (const linha of linhas) {
+            if (linha.length > 2) cartas.push(prepararCarta(linha.slice(0, 11)));
+        }
+        try { sessionStorage.setItem("csvText", csv); } catch { /* O estoque já está em memória. */ }
+        criarTabela();
+        atualizarFiltros();
+        atualizarSelecao();
+        const ultima = cartas.reduce((max, c) => Math.max(max, c.data || 0), 0);
+        if (ultima) {
+            const data = new Date(ultima).toLocaleDateString("pt-BR");
+            el("heroDate").innerHTML = icone("calendar") + " Atualizado em " + data;
+            el("heroDate").hidden = false;
+        }
+    } catch (erro) {
+        console.error("Falha ao carregar o estoque", erro);
+        document.querySelector(".table-state").textContent = "Não foi possível carregar as cartas. Use o botão Atualizar estoque para tentar novamente.";
+        el("resultCount").textContent = "Estoque indisponível";
     }
-  }
-
-  containerTabela.addEventListener("change", atualizarSelecao);
-  document.querySelectorAll(".last-added-button").forEach(botao => botao.addEventListener("click", atualizarSelecao));
-  document.getElementById("deselectAll").addEventListener("click", () => {
-    containerTabela.querySelectorAll(".checkbox:checked").forEach(checkbox => { checkbox.checked = false; });
-    atualizarSelecao();
-  });
-
-  const chaveCacheTabela = "localTableHTML-fornecedores-v1";
-  function saveLocalTable() {
-    const tabela = document.querySelector(".ritz table.waffle");
-    if (!tabela) {
-      console.warn("Tabela não encontrada.");
-      return;
-    }
-
-    const tabelaHTML = tabela.outerHTML;
-
-    // Salva no sessionStorage
-    sessionStorage.setItem(chaveCacheTabela, tabelaHTML);
-
-    console.log("Tabela salva no sessionStorage com sucesso.");
-  }
-
-  const imoveisFilterButton = document.querySelector(".imoveisFilterButton");
-  const autoFilterButton = document.querySelector(".autoFilterButton");
-  onlyHousesButton = document.querySelector(".only-houses");
-  onlyCarsButton = document.querySelector(".only-cars");
-
-  const introductionAnimation = document.querySelector(
-    ".introduction-animation",
-  );
-
-  filterOnlyHouses = () => {
-    const imoveis = document.querySelectorAll(".imovel");
-    imoveis.forEach((imovel) => {
-      if (imovel.classList.contains("disabled")) {
-        imovel.classList.remove("disabled");
-        imoveisFilterButton.style.opacity = 1;
-        imoveisFilterButton.style.pointerEvents = "all";
-      } else {
-        imovel.remove();
-        imoveisFilterButton.style.opacity = 0.5;
-        imoveisFilterButton.style.pointerEvents = "none";
-        onlyCarsButton.style.display = "none";
-      }
-    });
-  };
-
-  filterOnlyCars = () => {
-    const auto = document.querySelectorAll(".auto");
-    auto.forEach((auto) => {
-      if (auto.classList.contains("disabled")) {
-        auto.classList.remove("disabled");
-        autoFilterButton.style.opacity = 1;
-        autoFilterButton.style.pointerEvents = "all";
-      } else {
-        auto.remove();
-        autoFilterButton.style.opacity = 0.5;
-        autoFilterButton.style.pointerEvents = "none";
-        onlyHousesButton.style.display = "none";
-      }
-    });
-  };
-
-  imoveisFilterButton.addEventListener("click", function () {
-    saveLocalTable();
-    filterOnlyCars();
-    atualizarSelecao();
-    introductionAnimation.classList.add("inactive");
-  });
-
-  autoFilterButton.addEventListener("click", function () {
-    saveLocalTable();
-    filterOnlyHouses();
-    atualizarSelecao();
-    introductionAnimation.classList.add("inactive");
-  });
-
-  function restoreLocalTable() {
-    const tabelaSalva = sessionStorage.getItem(chaveCacheTabela);
-    if (!tabelaSalva) return;
-
-    const container = document.querySelector(".ritz");
-    if (container) {
-      container.innerHTML = tabelaSalva;
-    }
-  }
-
-  onlyCarsButton.addEventListener("click", function () {
-    onlyCarsButton.style.display = "none";
-    onlyHousesButton.style.display = "block";
-    restoreLocalTable();
-    filterOnlyHouses();
-    atualizarSelecao();
-    introductionAnimation.classList.add("inactive");
-  });
-
-  onlyHousesButton.addEventListener("click", function () {
-    onlyHousesButton.style.display = "none";
-    onlyCarsButton.style.display = "block";
-    restoreLocalTable();
-    filterOnlyCars();
-    atualizarSelecao();
-    introductionAnimation.classList.add("inactive");
-  });
-});
+}
+document.addEventListener("DOMContentLoaded", carregarEstoque);
