@@ -208,7 +208,7 @@ async function carregarEstoque() {
     try {
         let csv = sessionStorage.getItem("csvText");
         if (!csv) {
-            const resposta = await fetch("https://docs.google.com/spreadsheets/d/1Ux_lNvJcb-Pa5XIPIPqSYDd2py4Vn8e2MxAN5Ylfbig/export?format=csv&gid=0");
+            const resposta = await fetch("https://docs.google.com/spreadsheets/d/1f8tbt6QkZphWR-wIxs0-gT_aWHcMHt1gLVPlVTOHrZ0/export?format=csv&gid=0");
             if (!resposta.ok) throw Error("Planilha indisponível");
             csv = await resposta.text();
         }
